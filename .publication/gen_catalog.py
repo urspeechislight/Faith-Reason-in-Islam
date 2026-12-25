@@ -141,7 +141,7 @@ BLURB = {
     "ifk-maria": "The dictionaries define the band of the verse as a bonded kin circle, Hafsa's codex counted it four, and the chains from the Imams name the woman the verses exonerated as Maria the Copt.",
     "first-and-last": "He was, and nothing else was. How the God who needs nothing made the first thing from nothing, why it was a light, and how the light returns, read through Qur'an 57:3 and the Shia corpus.",
     "magic-history": "The complete history of magic in the Twelver Shia corpus, from Iblis stealing words from heaven to the Dajjal and the final judgment, told in nine parts.",
-    "light-of-prophet": "The journey of the prophetic light from before creation to the birth of Muhammad ﷺ, narrated by Imam Ali ﵇ and Imam al-Sadiq ﵇ in Bihar al-Anwar Volume 15.",
+    "light-of-prophet": "The full narration of the prophetic light from before creation to Abd al-Muttalib, from Bihar al-Anwar Volume 15, with Arabic text, English translation and commentary.",
     "majlis-al-rida": "The interfaith debates at al-Ma'mun's court: the Catholicos answered from his own Gospel, the Exilarch from his own Torah, the fire priest from the fire's own nature, and the Sabian sage from reason alone.",
     "tear-and-pool": "Imam Ja'far al-Sadiq ﵇ comforts a man of Basra who could not safely visit the grave of al-Husayn ﵇ and promises him mercy for his tears and a drink from al-Kawthar. From Kamil al-Ziyarat, report no. 6.",
     "alive-with-their-lord": "The grave instruction tells the visitor to address al-Husayn and ask him to pray to Allah, and the corpus around it reports the Imams alive, aware of their visitors, and still receiving knowledge, with the same act carried in the Sunni canon and the dead-do-not-hear objection answered from the objectors' own tafsir.",
@@ -153,7 +153,7 @@ BLURB = {
 # the Light of the Prophet serial: main page + parts, in reading order
 # (parts auto-discovered: light-of-prophet-<N>.html plus the genealogy appendix)
 LIGHT_PARTS = sorted(
-    (p.stem for p in REPO.glob("light-of-prophet-[0-9].html")),
+    (p.stem for p in REPO.glob("light-of-prophet-[0-9]*.html")),
     key=lambda s: int(s.rsplit("-", 1)[1]),
 ) + (["light-of-prophet-genealogy"]
      if (REPO / "light-of-prophet-genealogy.html").exists() else [])
