@@ -14,6 +14,13 @@ TOOLS_MANIFEST=Path(__file__).resolve().parent/'tools.json'
 def registered_tools():
     try:return json.loads(TOOLS_MANIFEST.read_text())
     except FileNotFoundError:return {}
+# Preserved translations are the owner's own wording, published as supplied. A page
+# qualifies only when its exact path and bytes are registered in translations.json;
+# the gate applies mechanical rules and records no prose or source approval.
+TRANSLATIONS_MANIFEST=Path(__file__).resolve().parent/'translations.json'
+def registered_translations():
+    try:return json.loads(TRANSLATIONS_MANIFEST.read_text())
+    except FileNotFoundError:return {}
 def is_tool(name):
     p=Path(name)
     return (len(p.parts)==2 and p.parts[0]==TOOLS_DIR and p.suffix.lower()=='.html'

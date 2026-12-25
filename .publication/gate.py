@@ -137,6 +137,20 @@ def tool_errors(page):
     return errors
 
 
+def translation_errors(page):
+    """Mechanical rules for a registered preserved translation. No prose approval is implied."""
+    import re
+    errors=[]
+    if not re.match(r'\s*<!doctype html>',page,re.I):errors.append('missing <!doctype html>')
+    if not re.search(r'<title>[^<]+</title>',page):errors.append('missing <title>')
+    if not re.search(r'<meta name="viewport"',page):errors.append('missing viewport meta')
+    if re.search(r'<script[^>]*\bsrc=',page,re.I):errors.append('external or linked scripts are not allowed; inline the script')
+    if re.search(r'<(iframe|object|embed)\b',page,re.I):errors.append('embedded frames are not allowed')
+    if re.search(r'<form\b',page,re.I):errors.append('forms are not allowed')
+    if not re.search(r'href="index\.html"',page):errors.append('missing link back to the library (index.html)')
+    return errors
+
+
 def article_paths(names):
     return [p for p in names if public_files.is_article(p)]
 
@@ -190,11 +204,17 @@ def main():
             errors=tool_errors(Path(name).read_text())
             if errors:raise ValueError(name+': '+'; '.join(errors))
             results.append({'path':name,'status':'tool-checked','artifact_sha256':tools[name]})
+        translations=public_files.registered_translations()
         overrides={}
         for path in article_paths(names):
             current_article=path
             if Path(path).is_symlink():raise ValueError('public article symlink forbidden: '+path)
             raw=Path(path).read_bytes();stem=Path(path).stem
+            # Only the exact registered bytes qualify; any other version is an ordinary article.
+            if translations.get(path)==review.digest(raw):
+                errors=translation_errors(raw.decode())
+                if errors:raise ValueError(path+': '+'; '.join(errors))
+                results.append({'path':path,'status':'preserved-translation','artifact_sha256':translations[path]});continue
             dependencies=[path]+['.prose-reviews/'+stem+suffix for suffix in ['.baseline.json','.review.json','.handoff.json','.evidence.json']]
             historical=release_state.preserved(path,dependencies)
             if historical:

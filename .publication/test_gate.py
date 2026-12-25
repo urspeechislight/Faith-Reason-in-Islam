@@ -29,6 +29,17 @@ class PublicationTests(unittest.TestCase):
         self.assertTrue(gate.tool_errors(good.replace('<title>T</title>','')))
         self.assertTrue(gate.tool_errors(good.replace('../index.html','index.html')))
         self.assertTrue(gate.tool_errors(good+'<iframe src="x"></iframe>'))
+    def test_translation_mechanical_rules(self):
+        good='<!doctype html><html><head><meta name="viewport" content="x"><title>T</title></head><body><a href="index.html">home</a><script>1</script></body></html>'
+        self.assertEqual(gate.translation_errors(good),[])
+        for bad in [good.replace('<script>','<script src="https://x.example/a.js">'),good.replace('<title>T</title>',''),good.replace('index.html','x.html'),good+'<iframe src="x"></iframe>',good+'<form></form>']:
+            self.assertTrue(gate.translation_errors(bad))
+    def test_registered_translations_are_articles_with_exact_bytes(self):
+        import public_files
+        root=Path(__file__).resolve().parent.parent
+        for name,want in public_files.registered_translations().items():
+            self.assertTrue(public_files.is_article(name))
+            self.assertEqual(public_files.digest((root/name).read_bytes()),want,name)
     def test_corpus_export_cannot_change_quote_or_full_context(self):
         raw='source words and qualifying context';note='a candidate'
         passage={'id':'S1','start':0,'end':12,'source':{'title':'Witness','page':1},'quote':raw[:12],'quote_sha256':evidence.sha(raw[:12]),'source_sha256':evidence.sha(raw)}
